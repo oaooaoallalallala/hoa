@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Ôn Tập Hóa 12 – Chương Polymer (65 Câu)</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --success: #16a34a;
+    --success-soft: #f0fdf4;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+  body.dark {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #3b82f6;
+    --primary-soft: rgba(59, 130, 246, 0.16);
+    --success: #22c55e;
+    --success-soft: rgba(34, 197, 94, 0.16);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.16);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.16);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    transition: background 0.2s, color 0.2s;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 12px 16px;
+  }
+  .header-top {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  h1 {
+    font-size: 1.05rem;
+    margin: 0;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .stats-bar {
+    max-width: 900px;
+    margin: 8px auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.85rem;
+  }
+  .badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .badge.ok { background: var(--success-soft); color: var(--success); }
+  .badge.bad { background: var(--danger-soft); color: var(--danger); }
+  .progress-wrap {
+    max-width: 900px;
+    margin: 8px auto 0;
+    height: 6px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    transition: width 0.25s ease;
+  }
+  .controls {
+    max-width: 900px;
+    margin: 14px auto 0;
+    padding: 0 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  input[type="search"] {
+    flex: 1 1 220px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--primary); }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+  .nav-grid {
+    max-width: 900px;
+    margin: 12px auto 0;
+    padding: 0 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .nav-dot {
+    width: 30px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-dot.correct { background: var(--success); color: #fff; border-color: var(--success); }
+  .nav-dot.wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .nav-dot.prev-wrong { box-shadow: inset 0 -2.5px 0 var(--warn); }
+  main {
+    max-width: 900px;
+    margin: 14px auto 48px;
+    padding: 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .q-num {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.95rem;
+  }
+  .tag-warn {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .q-text {
+    font-size: 0.97rem;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    font-size: 0.93rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .opt:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-letter {
+    font-weight: 700;
+    min-width: 22px;
+    color: var(--primary);
+  }
+  .opt.correct {
+    border-color: var(--success);
+    background: var(--success-soft);
+    color: var(--text);
+  }
+  .opt.correct .opt-letter { color: var(--success); }
+  .opt.wrong {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .opt.wrong .opt-letter { color: var(--danger); }
+  .explain-box {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    border-left: 3.5px solid var(--primary);
+    font-size: 0.88rem;
+    display: none;
+  }
+  .explain-box.show { display: block; }
+  .card-actions {
+    margin-top: 10px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .btn-mini {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+  .btn-mini:hover { color: var(--primary); }
+  @media (max-width: 600px) {
+    header { padding: 10px 12px; }
+    h1 { font-size: 0.96rem; }
+    .card { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <h1>Hóa 12 – Ôn Tập Chương Polymer (65 Câu)</h1>
+    <button class="btn" id="themeBtn" title="Đổi giao diện Sáng/Tối">🌓 Giao diện</button>
+  </div>
+  <div class="stats-bar">
+    <div class="badges">
+      <span class="badge" id="statDone">Đã làm: 0/65</span>
+      <span class="badge ok" id="statRight">Đúng: 0</span>
+      <span class="badge bad" id="statWrong">Sai: 0</span>
+      <span class="badge" id="statScore">Điểm: 0,00 / 9,75</span>
+    </div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<div class="controls">
+  <input type="search" id="searchInput" placeholder="Tìm từ khóa hoặc số câu (vd: nylon, 23, cellulose)..." />
+  <button class="btn active" data-filter="all">Tất cả (65)</button>
+  <button class="btn" data-filter="prev_wrong">6 câu từng sai</button>
+  <button class="btn" data-filter="wrong">Đang sai</button>
+  <button class="btn" data-filter="unanswered">Chưa làm</button>
+  <button class="btn" id="studyModeBtn">👁️ Hiện tất cả đáp án</button>
+  <button class="btn danger" id="resetBtn">↺ Làm lại</button>
+</div>
+
+<div class="nav-grid" id="navGrid"></div>
+<main id="quizContainer"></main>
+
+<script>
+const QUESTIONS = [{"id": 1, "q": "Cho các phát biểu sau:<br>(1) Tơ viscose, tơ acetate đều thuộc loại tơ tổng hợp.<br>(2) Polyethylene và poly(vinyl chloride) là sản phẩm của phản ứng trùng hợp.<br>(3) Tơ nylon-6,6 được điều chế từ hexamethylendiamine và stearic acid.<br>(4) Cao su thiên nhiên không tan trong nước cũng như trong xăng, benzene.<br>(5) Tơ nitron (olon) được tổng hợp từ vinyl cyanide (acrylonitrile).<br>Số phát biểu đúng là:", "options": ["2.", "3.", "5.", "4."], "answer": 0, "prev_wrong": true, "explain": "Có 2 phát biểu đúng là (2) và (5).<br>• (1) Sai: Tơ viscose và tơ acetate thuộc loại tơ bán tổng hợp (tơ nhân tạo).<br>• (3) Sai: Tơ nylon-6,6 được điều chế từ hexamethylenediamine và adipic acid.<br>• (4) Sai: Cao su thiên nhiên không tan trong nước, ethanol nhưng tan trong xăng, benzene."}, {"id": 2, "q": "Trong các polymer: tơ tằm, sợi bông, tơ visco, tơ nylon-6, tơ nitron, những polymer có nguồn gốc từ cellulose là", "options": ["sợi bông, tơ visco và tơ nylon-6.", "sợi bông và tơ visco.", "tơ visco và tơ nylon-6.", "tơ tằm, sợi bông và tơ nitron."], "answer": 1, "prev_wrong": false, "explain": "Sợi bông (cellulose tự nhiên) và tơ visco (tơ bán tổng hợp chế hóa từ cellulose) có nguồn gốc từ cellulose. Tơ tằm có nguồn gốc từ protein; tơ nylon-6 và tơ nitron là tơ tổng hợp."}, {"id": 3, "q": "Monomer được dùng để điều chế polyethylene là", "options": ["CH₂=CH₂.", "CH≡CH.", "CH₂=CH-CH₃.", "CH₂=CH-CH=CH₂."], "answer": 0, "prev_wrong": false, "explain": "Trùng hợp ethylene (CH₂=CH₂) thu được polyethylene (PE): nCH₂=CH₂ → (-CH₂-CH₂-)ₙ."}, {"id": 4, "q": "Điền từ thích hợp vào các chỗ trống trong định nghĩa về polymer: « polymer là những hợp chất có phân tử khối …(1)… do nhiều đơn vị nhỏ gọi là …(2)… liên kết với nhau »:", "options": ["(1) : rất lớn ; (2) : mắt xích", "(1) : trung bình ; (2) : mắt xích.", "(1) : rất lớn ; (2) : monomer.", "(1) : trung bình ; (2) : monomer."], "answer": 0, "prev_wrong": false, "explain": "Theo định nghĩa SGK: Polymer là những hợp chất có phân tử khối rất lớn do nhiều đơn vị nhỏ gọi là mắt xích liên kết với nhau."}, {"id": 5, "q": "Monomer được dùng để điều chế polypropylene là", "options": ["CH₂=CH-CH=CH₂.", "CH₂=CH-CH₃.", "CH≡CH.", "CH₂=CH₂."], "answer": 1, "prev_wrong": false, "explain": "Trùng hợp propylene (CH₂=CH-CH₃) thu được polypropylene (PP)."}, {"id": 6, "q": "Số 6 trên các vật dụng bằng nhựa cho biết các vật dụng đó làm từ nhựa polystyrene (PS). Đây là loại nhựa không thể tái chế và thường được sử dụng để sản xuất cốc, chén dùng một lần hoặc hộp đựng thức ăn mang về. Ở nhiệt độ cao, nhựa PS bị phân hủy sinh ra các chất có hại cho sức khỏe. Phát biểu nào sau đây không đúng?", "options": ["Không nên dùng nhựa PS để đựng đồ ăn nóng hoặc sử dụng trong lò vi sóng.", "Polystyrene được tạo ra từ phản ứng trùng hợp.", "Polystyrene thuộc loại polymer tự nhiên.", "Monomer tạo thành nhựa PS có công thức hóa học là CH₂=CH-C₆H₅."], "answer": 2, "prev_wrong": false, "explain": "Polystyrene (PS) được tổng hợp bằng phản ứng trùng hợp styrene (CH₂=CH-C₆H₅), nên thuộc loại polymer tổng hợp, không phải polymer tự nhiên."}, {"id": 7, "q": "Sợi thuỷ tinh nhẹ, độ cứng và độ uốn kéo tốt, độ bền cơ học cao, cách điện tốt, bền với môi trường. Làm vật liệu chế tạo các bộ phận trong thiết bị hàng không (giá để hành lí, vách ngăn, thùng chứa, ống dẫn), đóng tàu, thuyền,... Sợi thủy tinh thuộc loại vật liệu nào sau đây?", "options": ["Tơ.", "Cao su thiên nhiên.", "Composite cốt hạt.", "Composite cốt sợi."], "answer": 3, "prev_wrong": false, "explain": "Sợi thủy tinh là vật liệu cốt dạng sợi dùng để gia cường trong vật liệu composite cốt sợi."}, {"id": 8, "q": "Phát biểu nào sau đây sai?", "options": ["Trùng ngưng ε-aminocaproic acid thu được polycaproamide.", "Trùng ngưng buta-1,3-diene thu được polymer dùng để sản xuất chất dẻo.", "Trùng hợp vinyl cyanide thu được polymer dùng để sản xuất tơ nitron (tơ olon).", "Trùng hợp ethylene thu được polymer dùng để sản xuất chất dẻo."], "answer": 1, "prev_wrong": false, "explain": "Buta-1,3-diene tham gia phản ứng trùng hợp (không phải trùng ngưng) tạo polybuta-1,3-diene dùng để sản xuất cao su buna (không phải chất dẻo)."}, {"id": 9, "q": "Các động vật ăn cỏ như trâu, bò, dê, cừu,... có thể chuyển hoá cellulose trong thức ăn thành glucose bằng enzyme cellulase để cung cấp năng lượng cho cơ thể. Phản ứng chuyển hoá cellulose thành glucose thuộc loại phản ứng nào sau đây?", "options": ["Tăng mạch polymer.", "Trùng ngưng.", "Cắt mạch polymer.", "Giữ nguyên mạch polymer."], "answer": 2, "prev_wrong": false, "explain": "Thủy phân cellulose ((C₆H₁₀O₅)ₙ) thành các phân tử nhỏ glucose (C₆H₁₂O₆) làm giảm chiều dài mạch polymer nên thuộc loại phản ứng cắt mạch polymer."}, {"id": 10, "q": "Chất nào dưới đây không phải là polymer?", "options": ["Protein.", "Tinh bột.", "Cellulose.", "Lipid."], "answer": 3, "prev_wrong": false, "explain": "Lipid (chất béo) có phân tử khối không lớn và không do nhiều mắt xích liên kết với nhau nên không phải polymer."}, {"id": 11, "q": "Chất dẻo nào sau đây chứa chlorine?", "options": ["PE.", "PVC.", "PS.", "PPF."], "answer": 1, "prev_wrong": false, "explain": "PVC là poly(vinyl chloride), công thức (-CH₂-CHCl-)ₙ, chứa nguyên tố chlorine."}, {"id": 12, "q": "PE là một polymer thông dụng, dùng làm chất dẻo (chất dẻo chứa PE chiếm gần 1/3 tổng lượng chất dẻo được sản xuất hàng năm). Trong đời sống, PE được dùng làm màng bọc thực phẩm, túi nylon, bao gói, chai lọ đựng hoá mĩ phẩm,... PE được điều chế từ monomer nào sau đây?", "options": ["Vinyl chloride.", "Styrene.", "Propylene.", "Ethylene."], "answer": 3, "prev_wrong": false, "explain": "PE (polyethylene) được điều chế bằng phản ứng trùng hợp ethylene (CH₂=CH₂)."}, {"id": 13, "q": "Cho sơ đồ phản ứng:<br>(a) CH≡CH + HCN → X<br>(b) X → Polymer Y<br>(c) X + CH₂=CH-CH=CH₂ → Polymer Z<br>Y và Z lần lượt dùng để chế tạo vật liệu polymer nào sau đây?", "options": ["Tơ nitron và cao su buna-S.", "Tơ capron và cao su buna.", "Tơ olon và cao su buna-N.", "Tơ nylon-6,6 và cao su chloroprene."], "answer": 2, "prev_wrong": false, "explain": "X là CH₂=CH-CN (acrylonitrile). Trùng hợp X tạo polyacrylonitrile (Y) dùng làm tơ olon (tơ nitron). Đồng trùng hợp X với buta-1,3-diene tạo polymer Z dùng làm cao su buna-N."}, {"id": 14, "q": "Vật liệu nào sau đây được chế tạo từ polymer trùng ngưng?", "options": ["Nylon-6,6.", "Tơ nitron.", "Polyethylene.", "Cao su isoprene."], "answer": 0, "prev_wrong": false, "explain": "Nylon-6,6 được điều chế từ phản ứng trùng ngưng hexamethylenediamine và adipic acid. Các polymer còn lại đều điều chế bằng phản ứng trùng hợp."}, {"id": 15, "q": "Phát biểu nào sau đây đúng?", "options": ["Cao su lưu hóa có cấu trúc mạch không phân nhánh.", "Tơ nitron được điều chế bằng phản ứng trùng ngưng.", "Sợi bông, tơ tằm đều thuộc loại tơ thiên nhiên.", "Tơ nylon-6,6 được điều chế bằng phản ứng trùng hợp."], "answer": 2, "prev_wrong": false, "explain": "Sợi bông (cellulose) và tơ tằm (protein) đều là tơ thiên nhiên. Cao su lưu hóa có mạng không gian; tơ nitron điều chế bằng trùng hợp; tơ nylon-6,6 điều chế bằng trùng ngưng."}, {"id": 16, "q": "Quá trình lưu hóa cao su thuộc loại phản ứng", "options": ["tăng mạch polymer.", "cắt mạch polymer.", "giữ nguyên mạch polymer.", "phân hủy polymer."], "answer": 0, "prev_wrong": false, "explain": "Lưu hóa cao su tạo các cầu nối disulfide (-S-S-) liên kết các mạch cao su lại thành mạng không gian nên thuộc loại phản ứng tăng mạch (khâu mạch) polymer."}, {"id": 17, "q": "Polymer nào sau đây được dùng để chế tạo vật liệu có tính dẻo?", "options": ["Poly(vinyl chloride).", "Poly(hexamethylene adipamide).", "Poly(vinyl cyanide).", "Poly(ethylene terephthalate)."], "answer": 0, "prev_wrong": false, "explain": "Poly(vinyl chloride) (PVC) dùng để chế tạo chất dẻo. Poly(hexamethylene adipamide) (nylon-6,6), poly(vinyl cyanide) (tơ nitron) và PET chủ yếu dùng chế tạo tơ."}, {"id": 18, "q": "Công thức cấu tạo của polybuta-1,3-diene là", "options": ["(-CH₂-CH=CH-CH₂-)ₙ.", "(-CH₂-CH₂-)ₙ.", "(-CH₂-CHCl-)ₙ.", "(-CF₂-CF₂-)ₙ."], "answer": 0, "prev_wrong": false, "explain": "Trùng hợp kiểu 1,4 của buta-1,3-diene (CH₂=CH-CH=CH₂) tạo polybuta-1,3-diene có công thức (-CH₂-CH=CH-CH₂-)ₙ."}, {"id": 19, "q": "Một đoạn mạch cellulose có phân tử khối là 1 782 000 chứa bao nhiêu mắt xích?", "options": ["10 800.", "9 000.", "1 980.", "11 000."], "answer": 3, "prev_wrong": false, "explain": "Một mắt xích cellulose (C₆H₁₀O₅) có M = 162. Số mắt xích n = 1 782 000 / 162 = 11 000."}, {"id": 20, "q": "Cho các polymer sau: poly(vinyl chloride); polyacrylonitrile; polyethylene; poly(methyl methacrylate). Số polymer dùng để sản xuất chất dẻo là", "options": ["2.", "1.", "4.", "3."], "answer": 3, "prev_wrong": false, "explain": "Có 3 polymer dùng sản xuất chất dẻo là poly(vinyl chloride) (PVC), polyethylene (PE) và poly(methyl methacrylate) (PMMA). Polyacrylonitrile dùng để sản xuất tơ nitron."}, {"id": 21, "q": "Polystyrene (PS) là chất nhiệt dẻo thường được sử dụng để sản xuất đồ nhựa như li, chén dùng một lần hoặc hộp đựng thức ăn mang về tại các cửa hàng. Ở khoảng trên 80 °C, PS bị biến đổi trở nên mềm, dính. Do vậy, nên tránh hâm nóng thực phẩm chứa trong các loại hộp này. Monomer dùng để điều chế PS là", "options": ["C₆H₅CH=CH₂.", "CH₂=CH₂.", "CH₂=CHCH₃.", "CH₂=CHCH=CH₂."], "answer": 0, "prev_wrong": false, "explain": "Polystyrene (PS) được điều chế từ phản ứng trùng hợp styrene (C₆H₅CH=CH₂)."}, {"id": 22, "q": "Poly(vinyl chloride) có công thức là", "options": ["(-CH₂-CH₂-)ₙ.", "(-CH₂-CHBr-)ₙ.", "(-CH₂-CHCl-)ₙ.", "(-CH₂-CHF-)ₙ."], "answer": 2, "prev_wrong": false, "explain": "Poly(vinyl chloride) (PVC) được điều chế từ vinyl chloride (CH₂=CHCl) nên có công thức (-CH₂-CHCl-)ₙ."}, {"id": 23, "q": "Cho các polymer: poly(hexamethylene adipamide); amylose; capron; cellulose. Số polymer bị thuỷ phân trong môi trường acid là", "options": ["2.", "3.", "4.", "1."], "answer": 2, "prev_wrong": true, "explain": "Cả 4 polymer đều bị thủy phân trong môi trường acid:<br>• Poly(hexamethylene adipamide) (nylon-6,6) và capron là polyamide (chứa liên kết amide -CO-NH-).<br>• Amylose và cellulose là polysaccharide (chứa liên kết glycoside)."}, {"id": 24, "q": "Phân tử khối của một đoạn mạch tơ nylon-6,6 là 56 500. Số lượng mắt xích trong đoạn mạch nylon-6,6 nêu trên là", "options": ["250.", "125.", "113.", "500."], "answer": 0, "prev_wrong": false, "explain": "Một mắt xích nylon-6,6 (-NH-[CH₂]₆-NH-CO-[CH₂]₄-CO-) có M = 226. Số mắt xích n = 56 500 / 226 = 250."}, {"id": 25, "q": "Chất nào sau đây có thể tham gia phản ứng trùng ngưng?", "options": ["CH₂=CH-CH₃.", "H₂N[CH₂]₅COOH.", "CH₂=CH₂.", "CH₂=CH-C₆H₅."], "answer": 1, "prev_wrong": false, "explain": "H₂N[CH₂]₅COOH (ε-aminocaproic acid) có 2 nhóm chức -NH₂ và -COOH có thể phản ứng với nhau tách H₂O tạo tơ capron nên tham gia phản ứng trùng ngưng."}, {"id": 26, "q": "Chất không có khả năng tham gia phản ứng trùng hợp là", "options": ["Propene.", "Styrene.", "Toluene.", "Isoprene."], "answer": 2, "prev_wrong": false, "explain": "Toluene (C₆H₅-CH₃) không có liên kết bội ngoài vòng benzene hay vòng kém bền nên không tham gia phản ứng trùng hợp."}, {"id": 27, "q": "Cao su buna-S được sử dụng phổ biến làm lốp xe, băng tải,... Cao su buna-S được tổng hợp từ các chất nào sau đây?", "options": ["CH₂=CH-CH=CH₂ và lưu huỳnh.", "CH₂=CH-CH=CH₂ và C₆H₅-CH=CH₂.", "CH₂=CH₂ và C₆H₅-CH=CH₂.", "CH₂=CH-CH₂CH₃ và C₆H₅-CH=CH₂."], "answer": 1, "prev_wrong": false, "explain": "Cao su buna-S được điều chế bằng phản ứng đồng trùng hợp buta-1,3-diene (CH₂=CH-CH=CH₂) và styrene (C₆H₅-CH=CH₂)."}, {"id": 28, "q": "Cho các polymer: (1) polyethene, (2) poly(methyl methacrylate), (3) polybutadiene, (4) polystyrene, (5) poly(vinyl acetate) và (6) tơ nylon-6,6. Trong các polymer trên, các polymer có thể bị thuỷ phân trong dd acid và dung dịch kiềm là", "options": ["(2), (3), (6).", "(2), (5), (6).", "(1), (4), (5).", "(1), (2), (5)."], "answer": 1, "prev_wrong": false, "explain": "(2) poly(methyl methacrylate) và (5) poly(vinyl acetate) chứa nhóm chức ester; (6) tơ nylon-6,6 chứa liên kết amide nên đều bị thủy phân trong cả dung dịch acid và kiềm."}, {"id": 29, "q": "Monomer dùng để điều chế poly(methyl methacrylate) bằng phản ứng trùng hợp là:", "options": ["CH₂=CHCOOCH₃.", "CH₃COOCH=CH₂.", "CH₂=C(CH₃)COOCH₃.", "C₆H₅CH=CH₂."], "answer": 2, "prev_wrong": false, "explain": "Poly(methyl methacrylate) (PMMA) được điều chế từ methyl methacrylate có công thức CH₂=C(CH₃)COOCH₃."}, {"id": 30, "q": "Vật liệu composite là loại vật liệu được tổ hợp từ hai hay nhiều vật liệu khác nhau tạo nên vật liệu mới có các tính chất vượt trội so với các vật liệu ban đầu. Vật liệu composite thường bao gồm 2 phần chính là", "options": ["Vật liệu cốt và lớp sơn.", "Vật liệu cốt và chất độn.", "Vật liệu nền và vật liệu cốt.", "Vật liệu nền và phụ gia."], "answer": 2, "prev_wrong": false, "explain": "Vật liệu composite gồm hai thành phần chính là vật liệu nền (thường là polymer) và vật liệu cốt (dạng sợi hoặc dạng hạt)."}, {"id": 31, "q": "Một đoạn mạch của polymer X có cấu tạo như sau: ...-CH₂-CHCl-CH₂-CHCl-CH₂-CHCl-...<br>Công thức của monomer dùng để tổng hợp polymer X là:", "options": ["CH₂=CH-Cl.", "Cl-CH₂-CH=CH-Cl.", "Cl-CH=CH-Cl.", "CH₂=CH-CH₂-Cl."], "answer": 0, "prev_wrong": false, "explain": "Đoạn mạch gồm các mắt xích -CH₂-CHCl- lặp lại (poly(vinyl chloride)), được tổng hợp từ monomer vinyl chloride: CH₂=CH-Cl."}, {"id": 32, "q": "Nhựa vá săm là dung dịch dạng keo của ………… trong dung môi hữu cơ như toluene, xylene, thường được dùng để vá chỗ thủng của săm xe. Cụm từ thích hợp điền vào khoảng trống là", "options": ["Tơ.", "Cao su.", "Chất dẻo.", "Composite."], "answer": 1, "prev_wrong": false, "explain": "Nhựa vá săm là dung dịch keo của cao su hòa tan trong dung môi hữu cơ (xăng, toluene, xylene)."}, {"id": 33, "q": "Cho các phát biểu sau:<br>(1) Polymer bị phân huỷ bởi nhiệt gọi là depolymer hoá.<br>(2) Polyamide có thể bị thuỷ phân hoàn toàn trong môi trường acid hoặc môi trường base thu được α-amino acid.<br>(3) Tinh bột và cellulose có thể bị thuỷ phân hoàn toàn trong môi trường acid hoặc bởi enzyme thu được glucose.<br>(4) Phản ứng khâu mạch polymer tạo mạng không gian như lưu hóa cao su.<br>(5) Poly(vinyl acetate) bị thuỷ phân trong môi trường kiềm làm giảm mạch polymer.<br>Số phát biểu đúng là:", "options": ["4.", "3.", "5.", "2."], "answer": 1, "prev_wrong": false, "explain": "Có 3 phát biểu đúng là (1), (3), (4).<br>• (2) Sai: Polyamide thủy phân tạo amino acid (như ε-aminocaproic acid) hoặc diamine và dicarboxylic acid, không nhất thiết là α-amino acid.<br>• (5) Sai: Thủy phân poly(vinyl acetate) tạo poly(vinyl alcohol) giữ nguyên mạch polymer."}, {"id": 34, "q": "Trong thành phần hóa học của polymer nào sau đây không có nguyên tố oxygen?", "options": ["Tơ nylon-6.", "Tơ nylon-7.", "Tơ nylon-6,6.", "Tơ olon."], "answer": 3, "prev_wrong": false, "explain": "Tơ olon (polyacrylonitrile, (-CH₂-CH(CN)-)ₙ) chỉ gồm các nguyên tố C, H, N, không có oxygen. Các tơ nylon đều có nhóm -CO-NH- nên chứa oxygen."}, {"id": 35, "q": "Polymer nào sau đây trong thành phần không chứa nguyên tố nitrogen?", "options": ["Poly(hexamethylene adipamide).", "Polyacrylonitrile.", "Poly(ethylene terephthalate).", "Polycaproamide."], "answer": 2, "prev_wrong": false, "explain": "Poly(ethylene terephthalate) (PET) là polyester chỉ chứa C, H, O, không chứa nitrogen."}, {"id": 36, "q": "Hệ số trùng hợp của loại polyethylene có khối lượng phân tử là 4984 đvC và của tinh bột (C₆H₁₀O₅)ₙ có khối lượng phân tử 162 000 đvC lần lượt là:", "options": ["187 và 100.", "278 và 1000.", "178 và 1000.", "178 và 2000."], "answer": 2, "prev_wrong": true, "explain": "• Polyethylene (-CH₂-CH₂-)ₙ có M(mắt xích) = 28 ⇒ n = 4984 / 28 = 178.<br>• Tinh bột (C₆H₁₀O₅)ₙ có M(mắt xích) = 162 ⇒ n = 162 000 / 162 = 1000."}, {"id": 37, "q": "Cho các loại tơ: bông, tơ capron, tơ cellulose acetate, tơ tằm, tơ nitron, nylon-6,6. Số tơ tổng hợp là", "options": ["4.", "2.", "5.", "3."], "answer": 3, "prev_wrong": false, "explain": "Có 3 tơ tổng hợp là: tơ capron, tơ nitron và nylon-6,6. (Bông, tơ tằm là tơ thiên nhiên; tơ cellulose acetate là tơ bán tổng hợp)."}, {"id": 38, "q": "Poly(methyl methacrylate) (PMMA) cho ánh sáng truyền qua trên 90% nên được sử dụng làm thuỷ tinh hữu cơ. Thực hiện phản ứng trùng hợp monomer nào sau đây thu được PMMA?", "options": ["CH₂=CHC₆H₅.", "CH₂=C(CH₃)COOCH₃.", "CH₂=CHCl.", "CH₂=CHCOOCH₃."], "answer": 1, "prev_wrong": false, "explain": "PMMA được điều chế bằng phản ứng trùng hợp methyl methacrylate (CH₂=C(CH₃)COOCH₃)."}, {"id": 39, "q": "Cho các polymer sau: poly(vinyl chloride); polyacrylonitrile; polyethylene; poly(methyl methacrylate). Số polymer dùng để sản xuất chất dẻo là", "options": ["4.", "2.", "1.", "3."], "answer": 3, "prev_wrong": false, "explain": "Gồm 3 polymer: poly(vinyl chloride) (PVC), polyethylene (PE) và poly(methyl methacrylate) (PMMA). Polyacrylonitrile dùng để sản xuất tơ."}, {"id": 40, "q": "Polymer nào sau đây thuộc loại polymer thiên nhiên?", "options": ["Polyethylene.", "Poly(vinyl chloride).", "Cellulose.", "Polyacrylonitrile."], "answer": 2, "prev_wrong": false, "explain": "Cellulose có sẵn trong tự nhiên (bông, đay, gỗ...) nên là polymer thiên nhiên."}, {"id": 41, "q": "Trong số các loại tơ sau: tơ tằm, tơ visco, tơ nylon-6,6, tơ acetate, tơ capron, tơ nylon-7, những loại tơ nào thuộc loại tơ nhân tạo?", "options": ["Tơ nylon-6,6 và tơ capron.", "Tơ visco và tơ nylon-6,6.", "Tơ visco và tơ acetate.", "Tơ tằm và tơ enang."], "answer": 2, "prev_wrong": false, "explain": "Tơ nhân tạo (bán tổng hợp) xuất phát từ polymer thiên nhiên (cellulose) được chế biến thêm bằng phương pháp hóa học, gồm tơ visco và tơ acetate."}, {"id": 42, "q": "Đặc điểm cấu tạo của monomer tham gia phản ứng trùng ngưng là:", "options": ["Phải có liên kết bội.", "Phải có nhóm –OH.", "Phải có nhóm –NH₂.", "Phải có từ hai nhóm chức trở lên có thể cho phản ứng ngưng tụ."], "answer": 3, "prev_wrong": false, "explain": "Điều kiện cần để monomer tham gia phản ứng trùng ngưng là trong phân tử phải có từ hai nhóm chức trở lên có khả năng phản ứng với nhau để tạo liên kết."}, {"id": 43, "q": "Loại polymer nào sau đây được điều chế bằng phản ứng trùng ngưng:", "options": ["PVC.", "Cao su buna.", "PS.", "Nylon-6,6."], "answer": 3, "prev_wrong": false, "explain": "Nylon-6,6 điều chế từ phản ứng trùng ngưng hexamethylenediamine và adipic acid. PVC, cao su buna và PS đều điều chế bằng phản ứng trùng hợp."}, {"id": 44, "q": "Capron điều chế từ ε-aminocaproic acid bằng phản ứng", "options": ["Trùng ngưng.", "Trùng hợp.", "Oxi hoá - khử.", "Trao đổi."], "answer": 0, "prev_wrong": false, "explain": "Trùng ngưng ε-aminocaproic acid (H₂N-[CH₂]₅-COOH) tách nước thu được polycaproamide (tơ capron)."}, {"id": 45, "q": "Cho dãy gồm các tơ: tơ nitron; tơ tằm; tơ nylon-6,6; tơ capron; sợi bông. Có bao nhiêu tơ thuộc loại tơ thiên nhiên?", "options": ["2.", "5.", "1.", "3."], "answer": 0, "prev_wrong": true, "explain": "Có 2 tơ thuộc loại tơ thiên nhiên là tơ tằm và sợi bông. Các tơ còn lại (nitron, nylon-6,6, capron) đều là tơ tổng hợp."}, {"id": 46, "q": "Cho các phát biểu sau:<br>(a) Hầu hết polymer là những chất rắn, không bay hơi, không bị nóng chảy hoặc nóng chảy ở một khoảng nhiệt độ khá rộng.<br>(b) Polymer nhiệt dẻo (tái chế được): nóng chảy khi đun nóng tạo chất lỏng có độ nhớt cao.<br>(c) Polymer nhiệt rắn (không tái chế được): không nóng chảy mà bị phân hủy khi đun nóng.<br>(d) Hầu hết polymer không tan trong nước, một số tan được trong dung môi hữu cơ.<br>(e) Tính chất vật lí của polymer thường phụ thuộc vào cấu tạo của polymer.<br>Số phát biểu đúng là:", "options": ["3.", "4.", "5.", "2."], "answer": 2, "prev_wrong": false, "explain": "Cả 5 phát biểu (a), (b), (c), (d), (e) về tính chất vật lí của polymer đều đúng."}, {"id": 47, "q": "Chất dẻo nào sau đây chỉ chứa carbon và hydrogen?", "options": ["PET.", "PE.", "PPF.", "PVC."], "answer": 1, "prev_wrong": false, "explain": "PE (polyethylene, (-CH₂-CH₂-)ₙ) chỉ gồm hai nguyên tố C và H. PET và PPF chứa thêm O; PVC chứa thêm Cl."}, {"id": 48, "q": "Tên gọi của polymer có công thức (-CH₂-CH₂-)ₙ là", "options": ["Poly(methyl methacrylate).", "Polyethylene.", "Polystyrene.", "Poly(vinyl chloride)."], "answer": 1, "prev_wrong": false, "explain": "(-CH₂-CH₂-)ₙ được trùng hợp từ ethylene nên có tên gọi là polyethylene."}, {"id": 49, "q": "Vật liệu X nhẹ, độ bền cao, cách điện và cách nhiệt tốt, dễ tạo hình và phối màu. Làm tấm ốp trang trí nhà, làm cánh cửa, ván lát sàn,... Vật liệu X là", "options": ["Composite bột gỗ.", "Composite cốt hạt.", "Composite cốt sợi.", "Cao su."], "answer": 0, "prev_wrong": false, "explain": "Composite bột gỗ (gỗ nhựa) nhẹ, bền, cách nhiệt tốt, dễ tạo hình, thường dùng làm tấm ốp trang trí, cửa, ván lát sàn."}, {"id": 50, "q": "Poly(vinyl chloride) (PVC) điều chế từ vinyl chloride bằng phản ứng", "options": ["Trùng ngưng.", "Trùng hợp.", "Oxi hoá - khử.", "Trao đổi."], "answer": 1, "prev_wrong": false, "explain": "Vinyl chloride (CH₂=CHCl) có liên kết đôi C=C nên tham gia phản ứng trùng hợp tạo PVC."}, {"id": 51, "q": "Polymer có cấu trúc mạng không gian (mạng lưới) là", "options": ["PVC.", "amylopectin.", "cao su lưu hóa.", "PE."], "answer": 2, "prev_wrong": false, "explain": "Cao su lưu hóa và nhựa bakelite có cấu trúc mạng không gian. PVC, PE mạch không phân nhánh; amylopectin mạch phân nhánh."}, {"id": 52, "q": "Đặc điểm cấu tạo của các monomer tham gia phản ứng trùng hợp là:", "options": ["Phân tử phải có liên kết bội hoặc vòng kém bền.", "Phân tử phải có cấu tạo mạch không nhánh.", "Phân tử phải có từ hai nhóm chức trở lên.", "Phân tử phải có cấu tạo mạch nhánh."], "answer": 0, "prev_wrong": false, "explain": "Monomer tham gia phản ứng trùng hợp phải có liên kết bội (C=C, C≡C) hoặc vòng kém bền (như caprolactam, ethylene oxide)."}, {"id": 53, "q": "Những phân tử nào sau đây có thể tham gia phản ứng trùng hợp?<br>CH₂=CH₂ (1); CH≡CH (2); CH₂=CH-Cl (3); CH₃-CH₃ (4)", "options": ["(1), (2), (3), (4).", "(1), (2), (3).", "(1), (3).", "(3), (2)."], "answer": 1, "prev_wrong": false, "explain": "Các chất (1), (2), (3) đều có liên kết bội nên tham gia phản ứng trùng hợp. Chất (4) CH₃-CH₃ là alkane no nên không trùng hợp được."}, {"id": 54, "q": "Ứng dụng của polymer nào sau đây không phù hợp?", "options": ["PVC là polymer nhiệt dẻo phù hợp làm màng mỏng, nhựa xốp, vải giả da...", "Nylon-6,6 có tính đàn hồi phù hợp làm gối, đệm, lốp xe...", "Poly(phenol formaldehyde) là polymer nhiệt rắn được dùng làm vỏ công tắc điện, tay cầm nồi, chảo...", "Poly(methyl methacrylate) là nhựa trong suốt, được dùng làm thủy tinh, kính chống vỡ."], "answer": 1, "prev_wrong": false, "explain": "Nylon-6,6 là tơ sợi dai, bền, không có tính đàn hồi cao như cao su nên không dùng làm gối, đệm, lốp xe."}, {"id": 55, "q": "Poly(ethylene terephthalate) (viết tắt là PET) là một polymer được điều chế từ terephthalic acid và ethylene glycol. PET được sử dụng để sản xuất tơ, chai đựng nước uống, hộp đựng thực phẩm. Cho các phát biểu sau:<br>(a) PET thuộc loại polyester.<br>(b) Tơ được chế tạo từ PET thuộc loại tơ tổng hợp.<br>(c) Trong một mắt xích PET, phần trăm khối lượng carbon là 62,5%.<br>(d) Phản ứng tổng hợp PET từ terephthalic acid và ethylene glycol là phản ứng trùng hợp.<br>(e) Trong dung dịch, ethylene glycol phản ứng với Cu(OH)₂ tạo dung dịch màu xanh lam.<br>Số phát biểu đúng là:", "options": ["5.", "2.", "4.", "3."], "answer": 2, "prev_wrong": false, "explain": "Có 4 phát biểu đúng là (a), (b), (c), (e).<br>• (c) Một mắt xích PET là C₁₀H₈O₄ (M = 192) ⇒ %mC = (120 / 192) × 100% = 62,5%.<br>• (d) Sai: Phản ứng tổng hợp PET từ terephthalic acid và ethylene glycol tách H₂O là phản ứng trùng ngưng."}, {"id": 56, "q": "Cao su buna được tạo thành từ buta-1,3-diene bằng phản ứng:", "options": ["Cộng hợp.", "Trùng hợp.", "Phản ứng thế.", "Trùng ngưng."], "answer": 1, "prev_wrong": false, "explain": "Trùng hợp buta-1,3-diene (có xúc tác Na, t°, p) tạo polybuta-1,3-diene (cao su buna)."}, {"id": 57, "q": "Phát biểu nào sau đây là đúng?", "options": ["Tơ nylon-6,6 được điều chế từ hexamethylenediamine và acetic acid.", "Polyethylene và poly(vinyl chloride) là sản phẩm của phản ứng trùng ngưng.", "Tơ visco, tơ cellulose acetate đều thuộc loại tơ tổng hợp.", "Sợi bông, tơ tằm thuộc loại polymer thiên nhiên."], "answer": 3, "prev_wrong": false, "explain": "Sợi bông và tơ tằm thuộc loại polymer thiên nhiên. (A sai vì dùng adipic acid; B sai vì phản ứng trùng hợp; C sai vì tơ bán tổng hợp)."}, {"id": 58, "q": "Polymer nào sau đây thuộc loại polymer tổng hợp?", "options": ["Tơ tằm.", "Cao su thiên nhiên.", "Tinh bột.", "Polyethylene."], "answer": 3, "prev_wrong": false, "explain": "Polyethylene (PE) do con người tổng hợp từ ethylene nên thuộc loại polymer tổng hợp."}, {"id": 59, "q": "Hệ số trùng hợp của loại polyethylene có khối lượng phân tử là 4984 đvC và của tinh bột (C₆H₁₀O₅)ₙ có khối lượng phân tử 162 000 đvC lần lượt là:", "options": ["178 và 1000.", "278 và 1000.", "178 và 2000.", "187 và 100."], "answer": 0, "prev_wrong": false, "explain": "• Hệ số trùng hợp của PE: n = 4984 / 28 = 178.<br>• Hệ số trùng hợp của tinh bột: n = 162 000 / 162 = 1000."}, {"id": 60, "q": "Trong các cặp chất sau đây, cặp chất nào tham gia phản ứng trùng ngưng?", "options": ["CH₂=CH-CH=CH₂ và CH₂=CH-CN.", "CH₂=CH-Cl và CH₂=CH-OOC-CH₃.", "CH₂=CH-CH=CH₂ và C₆H₅-CH=CH₂.", "H₂N-CH₂-NH₂ và HOOC-CH₂-COOH."], "answer": 3, "prev_wrong": false, "explain": "H₂N-CH₂-NH₂ và HOOC-CH₂-COOH có các nhóm chức -NH₂ và -COOH phản ứng với nhau tách nước tạo polyamide nên tham gia phản ứng trùng ngưng."}, {"id": 61, "q": "Polymer nào sau đây trong thành phần không chứa nguyên tố nitrogen?", "options": ["Poly(ethylene terephthalate).", "Polycaproamide.", "Polyacrylonitrile.", "Poly(hexamethylene adipamide)."], "answer": 0, "prev_wrong": false, "explain": "Poly(ethylene terephthalate) (PET) là polyester chỉ chứa C, H, O, không có nguyên tố nitrogen."}, {"id": 62, "q": "Cho các tơ: tơ nitron; tơ nylon-6,6; tơ visco; tơ cellulose triacetate. Có bao nhiêu tơ được sản xuất từ cellulose?", "options": ["2.", "3.", "4.", "1."], "answer": 0, "prev_wrong": false, "explain": "Có 2 tơ được sản xuất từ cellulose là tơ visco và tơ cellulose triacetate."}, {"id": 63, "q": "Cho dãy các nguyên liệu: (1) ω-aminoenanthic acid; (2) caprolactam; (3) ethylene glycol và terephthalic acid; (4) hexamethylendiamin và adipic acid. Số nguyên liệu có phản ứng trùng ngưng tạo polymer là", "options": ["4.", "1.", "3.", "2."], "answer": 2, "prev_wrong": true, "explain": "Có 3 nguyên liệu tham gia phản ứng trùng ngưng tạo polymer là (1), (3), (4).<br>• (2) Caprolactam tham gia phản ứng trùng hợp mở vòng tạo tơ capron (không tách phân tử nhỏ nên không phải trùng ngưng)."}, {"id": 64, "q": "Loại polymer nào sau đây có tính đàn hồi:", "options": ["Polybuta-1,3-diene.", "Poly(vinyl chloride).", "Polystyrene.", "Nylon-6,6."], "answer": 0, "prev_wrong": false, "explain": "Polybuta-1,3-diene là cao su buna, đặc trưng bởi tính đàn hồi."}, {"id": 65, "q": "Cho các polymer: (-CH₂-CH₂-)ₙ; (-CH₂-CH=CH-CH₂-)ₙ và (-NH-[CH₂]₅-CO-)ₙ. Công thức các monomer tạo nên các polymer trên lần lượt là", "options": ["CH₂=CH₂; CH₃-CH=C=CH₂; H₂N-[CH₂]₅-COOH.", "CH₂=CH₂; CH₃-CH=CH-CH₃; H₂N-CH₂-CH₂COOH.", "CH₂=CH₂; CH₂=CH-CH=CH₂; H₂N-[CH₂]₅-COOH.", "CH₂=CHCl; CH₃-CH=CH-CH₃; H₂N-CH(NH₂)-COOH."], "answer": 2, "prev_wrong": true, "explain": "• (-CH₂-CH₂-)ₙ điều chế từ CH₂=CH₂.<br>• (-CH₂-CH=CH-CH₂-)ₙ điều chế từ CH₂=CH-CH=CH₂.<br>• (-NH-[CH₂]₅-CO-)ₙ điều chế từ H₂N-[CH₂]₅-COOH."}];
+const LETTERS = ["A", "B", "C", "D"];
+const STORAGE_KEY = "hoa12_polymer_65_state_v2";
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+if (!state.answers) state.answers = {};
+let currentFilter = "all";
+let searchQuery = "";
+let showAllAnswers = false;
+
+if (localStorage.getItem("hoa12_theme") === "dark") {
+  document.body.classList.add("dark");
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function updateStats() {
+  let done = 0, right = 0, wrong = 0;
+  for (const q of QUESTIONS) {
+    const picked = state.answers[q.id];
+    if (picked !== undefined) {
+      done++;
+      if (picked === q.answer) right++;
+      else wrong++;
+    }
+  }
+  document.getElementById("statDone").textContent = `Đã làm: ${done}/${QUESTIONS.length}`;
+  document.getElementById("statRight").textContent = `Đúng: ${right}`;
+  document.getElementById("statWrong").textContent = `Sai: ${wrong}`;
+  const pts = (right * 0.15).toFixed(2).replace(".", ",");
+  document.getElementById("statScore").textContent = `Điểm: ${pts} / 9,75`;
+  document.getElementById("progressFill").style.width = `${(done / QUESTIONS.length) * 100}%`;
+}
+
+function renderNav() {
+  const nav = document.getElementById("navGrid");
+  nav.innerHTML = "";
+  for (const q of QUESTIONS) {
+    const btn = document.createElement("button");
+    btn.className = "nav-dot";
+    btn.textContent = q.id;
+    if (q.prev_wrong) btn.classList.add("prev-wrong");
+    const picked = state.answers[q.id];
+    if (picked !== undefined) {
+      btn.classList.add(picked === q.answer ? "correct" : "wrong");
+    } else if (showAllAnswers) {
+      btn.classList.add("correct");
+    }
+    btn.onclick = () => {
+      if (currentFilter !== "all" || searchQuery) {
+        currentFilter = "all";
+        searchQuery = "";
+        document.getElementById("searchInput").value = "";
+        document.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("active", b.dataset.filter === "all"));
+        renderAll();
+      }
+      const el = document.getElementById(`q-${q.id}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    nav.appendChild(btn);
+  }
+}
+
+function renderQuiz() {
+  const container = document.getElementById("quizContainer");
+  container.innerHTML = "";
+  const kw = searchQuery.trim().toLowerCase();
+
+  const filtered = QUESTIONS.filter(q => {
+    const picked = state.answers[q.id];
+    if (currentFilter === "prev_wrong" && !q.prev_wrong) return false;
+    if (currentFilter === "wrong" && !(picked !== undefined && picked !== q.answer)) return false;
+    if (currentFilter === "unanswered" && picked !== undefined) return false;
+    if (kw) {
+      const hay = `câu ${q.id} ${q.q} ${q.options.join(" ")} ${q.explain}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">Không có câu hỏi nào phù hợp bộ lọc hiện tại.</div>`;
+    return;
+  }
+
+  for (const q of filtered) {
+    const picked = state.answers[q.id];
+    const revealed = picked !== undefined || showAllAnswers;
+
+    const card = document.createElement("section");
+    card.className = "card";
+    card.id = `q-${q.id}`;
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    head.innerHTML = `<span class="q-num">Câu ${q.id}</span>` +
+      (q.prev_wrong ? `<span class="tag-warn">Từng sai (0/0,15đ)</span>` : ``);
+    card.appendChild(head);
+
+    const qText = document.createElement("div");
+    qText.className = "q-text";
+    qText.innerHTML = q.q;
+    card.appendChild(qText);
+
+    const optsDiv = document.createElement("div");
+    optsDiv.className = "options";
+
+    q.options.forEach((optText, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      if (revealed) {
+        if (idx === q.answer) btn.classList.add("correct");
+        else if (picked === idx) btn.classList.add("wrong");
+      }
+      btn.innerHTML = `<span class="opt-letter">${LETTERS[idx]}.</span><span>${optText}</span>`;
+      btn.onclick = () => {
+        state.answers[q.id] = idx;
+        saveState();
+        renderAll();
+      };
+      optsDiv.appendChild(btn);
+    });
+    card.appendChild(optsDiv);
+
+    const exp = document.createElement("div");
+    exp.className = "explain-box" + (revealed ? " show" : "");
+    exp.innerHTML = `<strong>Đáp án đúng: ${LETTERS[q.answer]}</strong><br>${q.explain}`;
+    card.appendChild(exp);
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+    const toggleExp = document.createElement("button");
+    toggleExp.className = "btn-mini";
+    toggleExp.textContent = revealed ? "Ẩn lời giải" : "Xem lời giải";
+    toggleExp.onclick = () => {
+      exp.classList.toggle("show");
+      toggleExp.textContent = exp.classList.contains("show") ? "Ẩn lời giải" : "Xem lời giải";
+    };
+    actions.appendChild(toggleExp);
+    card.appendChild(actions);
+
+    container.appendChild(card);
+  }
+}
+
+function renderAll() {
+  updateStats();
+  renderNav();
+  renderQuiz();
+}
+
+document.querySelectorAll("[data-filter]").forEach(btn => {
+  btn.onclick = () => {
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderQuiz();
+  };
+});
+
+document.getElementById("searchInput").oninput = (e) => {
+  searchQuery = e.target.value;
+  renderQuiz();
+};
+
+document.getElementById("studyModeBtn").onclick = (e) => {
+  showAllAnswers = !showAllAnswers;
+  e.target.classList.toggle("active", showAllAnswers);
+  e.target.textContent = showAllAnswers ? "🙈 Ẩn đáp án chưa làm" : "👁️ Hiện tất cả đáp án";
+  renderAll();
+};
+
+document.getElementById("resetBtn").onclick = () => {
+  state.answers = {};
+  saveState();
+  renderAll();
+};
+
+document.getElementById("themeBtn").onclick = () => {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("hoa12_theme", document.body.classList.contains("dark") ? "dark" : "light");
+};
+
+renderAll();
+</script>
+</body>
+</html>
